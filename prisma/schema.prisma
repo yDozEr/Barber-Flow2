@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  STAFF
+}
+
+model BarberShop {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users        User[]
+  clients      Client[]
+  appointments Appointment[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  barberShopId String
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         UserRole @default(OWNER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  barberShop BarberShop @relation(fields: [barberShopId], references: [id])
+
+  @@index([barberShopId])
+}
+
+model Client {
+  id           String   @id @default(cuid())
+  barberShopId String
+  name         String
+  phone        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  barberShop  BarberShop   @relation(fields: [barberShopId], references: [id])
+  appointments Appointment[]
+
+  @@index([barberShopId])
+}
+
+model Appointment {
+  id           String   @id @default(cuid())
+  barberShopId String
+  clientId     String
+  startsAt     DateTime
+  endsAt       DateTime
+  serviceName  String
+  priceCents   Int
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  barberShop BarberShop @relation(fields: [barberShopId], references: [id])
+  client     Client     @relation(fields: [clientId], references: [id])
+
+  @@index([barberShopId])
+  @@index([clientId])
+}
